@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import ChatAssistantWidget from "../components/ChatAssistantWidget";
 
 /**
  * Wrapper is the outermost layout every single page shares, public or
@@ -15,5 +16,10 @@ export default function Wrapper({ children }: { children: ReactNode }) {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  return <div className="flex min-h-screen flex-col bg-ivory">{children}</div>;
+  return (
+    <div className="flex min-h-screen flex-col bg-ivory">
+      {children}
+      <ChatAssistantWidget />
+    </div>
+  );
 }

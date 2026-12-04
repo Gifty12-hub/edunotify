@@ -33,7 +33,7 @@ function SchoolDashboard() {
   const cards = [
     { label: "Students", value: data?.students, detail: `${data?.parents ?? 0} parents on file`, icon: Users, tone: "bg-indigo/10 text-indigo" },
     { label: "Scores recorded", value: data?.resultsRecorded, detail: "Across all classes", icon: BookOpenCheck, tone: "bg-gold/20 text-[#b85f12]" },
-    { label: "Messages delivered", value: data?.notifications.sent, detail: data ? `SMS ${data.sentByChannel.sms} · WhatsApp ${data.sentByChannel.whatsapp} · Email ${data.sentByChannel.email}` : "", icon: MessageCircle, tone: "bg-sage/15 text-sage" },
+    { label: "Messages delivered", value: data?.notifications.sent, detail: data ? `WhatsApp ${data.sentByChannel.whatsapp} · Email ${data.sentByChannel.email}` : "", icon: MessageCircle, tone: "bg-sage/15 text-sage" },
     { label: "Failed messages", value: data?.notifications.failed, detail: "Check the Notifications page", icon: AlertTriangle, tone: "bg-clay/10 text-clay" },
   ];
 

@@ -42,6 +42,11 @@ interface ApiFetchOptions extends Omit<RequestInit, "body"> {
   skipAuth?: boolean;
 }
 
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 /**
  * Wraps fetch() with: the API base URL, JSON headers, automatic Bearer
  * token attachment, and consistent error handling (the backend's
@@ -75,6 +80,14 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   }
 
   return payload as T;
+}
+
+/** Sends the next user message to the server-side AI integration. */
+export function sendChatMessage(message: string, history: ChatMessage[] = []) {
+  return apiFetch<{ reply: string }>("/chat", {
+    method: "POST",
+    body: { message, history },
+  });
 }
 
 export function sendContactMessage(body: { name: string; email: string; message: string }) {

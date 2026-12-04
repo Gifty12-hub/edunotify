@@ -21,7 +21,7 @@ interface NewStudent {
   listenLink: boolean;
 }
 
-const emptyForm: NewStudent = { fullName: "", className: "", parentName: "", phone: "", email: "", channel: "sms", language: "en", listenLink: false };
+const emptyForm: NewStudent = { fullName: "", className: "", parentName: "", phone: "", email: "", channel: "whatsapp", language: "en", listenLink: false };
 
 const inputClass =
   "w-full rounded-md border border-line bg-ivory px-3 py-2 text-sm text-ink outline-none focus:border-indigo focus:bg-white";
@@ -148,9 +148,8 @@ export default function Students() {
           <input className={inputClass} name="className" value={form.className} onChange={onChange} placeholder="Class, e.g. Basic 4" required />
           <input className={inputClass} name="parentName" value={form.parentName} onChange={onChange} placeholder="Parent full name" required />
           <input className={inputClass} name="phone" value={form.phone} onChange={onChange} placeholder="Parent phone, e.g. 0244123456" required />
-          <input className={inputClass} name="email" type="email" value={form.email} onChange={onChange} placeholder="Parent email (needed for email)" />
+          <input className={inputClass} name="email" type="email" value={form.email} onChange={onChange} placeholder="Parent email (needed for email)" required={form.channel === "email"} />
           <select className={inputClass} name="channel" value={form.channel} onChange={onChange}>
-            <option value="sms">Send by SMS</option>
             <option value="whatsapp">Send by WhatsApp</option>
             <option value="email">Send by email</option>
           </select>

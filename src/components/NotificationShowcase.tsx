@@ -1,4 +1,4 @@
-import { MessageCircle, Mail, Smartphone, type LucideIcon } from "lucide-react";
+import { MessageCircle, Mail, type LucideIcon } from "lucide-react";
 
 interface Channel {
   icon: LucideIcon;
@@ -15,13 +15,6 @@ const channels: Channel[] = [
     time: "Just now",
     message: '"Ama scored 87% in Mathematics this term. Full report card is ready, tap to view."',
     accent: "bg-sage",
-  },
-  {
-    icon: Smartphone,
-    label: "SMS",
-    time: "Just now",
-    message: "EDUNOTIFY: Kojo's report card for Term 2 is out. Overall: A. Reply STOP to opt out.",
-    accent: "bg-gold",
   },
   {
     icon: Mail,

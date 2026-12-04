@@ -15,7 +15,7 @@ const pillars: Pillar[] = [
   {
     icon: Sparkles,
     title: "Our approach",
-    body: "EduNotify digitises the school to parent link. Once a school uploads results or an update, EduNotify delivers it automatically over whichever channel a parent has chosen, SMS, WhatsApp, email or the app, in the language they understand best.",
+    body: "EduNotify digitises the school to parent link. Once a school uploads results or an update, EduNotify delivers it automatically over whichever channel a parent has chosen, WhatsApp or email, in the language they understand best.",
   },
   {
     icon: Users2,
@@ -42,7 +42,7 @@ export default function About() {
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink/65">
           EduNotify is a web based platform that helps schools digitally
           manage student academic records and keep parents informed through
-          SMS, WhatsApp and email notifications, built for the realities of
+          WhatsApp and email notifications, built for the realities of
           Ghanaian schools, where a smartphone and a stable internet
           connection can't always be assumed.
         </p>
