@@ -14,7 +14,7 @@ export default function ChatAssistantWidget() {
       : "Hello! I can help with EduNotify, school updates, and results. What would you like to know?",
   };
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const visibleMessages = messages.length > 0 ? messages : [welcomeMessage];
+  const visibleMessages = [welcomeMessage, ...messages];
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,8 +35,8 @@ export default function ChatAssistantWidget() {
     if (!text || loading) return;
 
     const userMessage: ChatMessage = { role: "user", content: text };
-    const conversation = [...visibleMessages, userMessage];
-    setMessages(conversation);
+    const previous = messages;
+    setMessages([...previous, userMessage]);
     setDraft("");
     setError("");
     setLoading(true);
@@ -45,9 +45,11 @@ export default function ChatAssistantWidget() {
       const requestText = isParent
         ? `You are guiding a parent through EduNotify. Help them find or understand their child's results and school messages. Ask one brief, relevant follow-up question when you need more context; otherwise answer clearly and suggest the next step. Do not claim to access their account or private records, and never ask for passwords or sensitive student information.\n\nParent's message: ${text}`
         : text;
-      const response = await sendChatMessage(requestText, conversation.slice(0, -1));
+      const response = await sendChatMessage(requestText, previous.slice(-10), !isAuthenticated);
       setMessages((current) => [...current, { role: "assistant", content: response.reply }]);
     } catch (requestError) {
+      setMessages(previous);
+      setDraft(text);
       setError(requestError instanceof Error ? requestError.message : "The assistant could not reply. Please try again.");
     } finally {
       setLoading(false);

@@ -56,6 +56,20 @@ export interface StatsResponse {
   recent: NotificationRecord[];
 }
 
+export interface OrganizationStatsResponse {
+  schools: { total: number; active: number; inactive: number };
+  byPlan: Record<"free" | "basic" | "premium", number>;
+  recent: {
+    id: string;
+    name: string;
+    region: string;
+    town: string;
+    plan: "free" | "basic" | "premium";
+    isActive: boolean;
+    createdAt: string;
+  }[];
+}
+
 export interface BulkSendSummary {
   total: number;
   sent: number;

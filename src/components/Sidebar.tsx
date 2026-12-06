@@ -1,5 +1,5 @@
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
-import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap, Building2 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
 const schoolLinks = [
@@ -13,12 +13,21 @@ const parentLinks = [
   { to: "/dashboard", label: "My children", icon: GraduationCap },
 ];
 
+const organizationLinks = [
+  { to: "/dashboard", label: "Schools overview", icon: Building2 },
+];
+
 export default function Sidebar() {
   // logout comes straight from the AuthContext. This is the "hook or
   // context function" the assignment asks for to clear the stored user
   // data globally on sign out.
   const { user, logout } = useAuth();
-  const links = user?.role === "parent" ? parentLinks : schoolLinks;
+  const links =
+    user?.role === "parent"
+      ? parentLinks
+      : user?.role === "platform-admin"
+        ? organizationLinks
+        : schoolLinks;
 
   const linkClass = ({ isActive }: NavLinkRenderProps) =>
     `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${

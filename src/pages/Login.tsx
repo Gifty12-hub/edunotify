@@ -42,7 +42,7 @@ export default function Login() {
     <section className="mx-auto max-w-6xl px-6 py-20">
       <FormShell
         title="Log in"
-        subtitle="School staff and parents log in here."
+        subtitle="School staff, parents, and EduNotify organisation staff log in here."
         onSubmit={handleSubmit}
         footer={
           <>

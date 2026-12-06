@@ -4,10 +4,10 @@
 
 export interface User {
   id: string;
-  school: string;
+  school: string | null;
   fullName: string;
   email: string;
-  role: "admin" | "teacher" | "parent";
+  role: "admin" | "teacher" | "parent" | "platform-admin";
 }
 
 export interface AuthTokens {

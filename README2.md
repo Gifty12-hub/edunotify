@@ -5,7 +5,7 @@
 EduNotify is a web-based platform that helps schools in Ghana digitally
 manage student academic records and keep parents informed through SMS,
 WhatsApp, email, and (eventually) a dedicated mobile app — with multilingual
-support and AI-powered features on the roadmap.
+support and AI-powered assistance for parents inside the web app.
 
 This repository contains the **frontend** of EduNotify, built for the Women
 Techsters Digital Accelerator sprint, using **React + TypeScript**.
@@ -88,13 +88,14 @@ covers the public-facing side of the product:
 
 - **Home / Landing page** — explains what EduNotify does, how it works, and
   drives sign-ups.
-- **Login page** — authentication UI (stubbed; not yet connected to a
-  backend).
+- **Login page** — authentication UI connected to the EduNotify backend.
 - **Sign up page** — registration UI with a role selector (parent vs. school
   administrator).
 - **About page** — the problem EduNotify solves, the approach, and who it's
   for.
 - **Contact us page** — a contact form plus direct contact details.
+- **AI assistant widget** — an in-app chatbot that helps parents interpret
+  their child/children's latest results and recent school messages.
 
 Shared UI is built from reusable, typed components: `Navbar`, `Footer`, and
 a small set of `Form` primitives (`FormShell`, `FormField`, `FormTextarea`,

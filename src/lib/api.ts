@@ -83,9 +83,11 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 }
 
 /** Sends the next user message to the server-side AI integration. */
-export function sendChatMessage(message: string, history: ChatMessage[] = []) {
-  return apiFetch<{ reply: string }>("/chat", {
+export function sendChatMessage(message: string, history: ChatMessage[] = [], isPublic = false) {
+  // Visitors who are not signed in use the public assistant. It cannot see any school data.
+  return apiFetch<{ reply: string }>(isPublic ? "/chat/public" : "/chat", {
     method: "POST",
+    skipAuth: isPublic,
     body: { message, history },
   });
 }
