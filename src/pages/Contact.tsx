@@ -40,33 +40,34 @@ export default function Contact() {
   };
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-[1fr_1.2fr]">
-      <div>
-        <h1 className="font-display text-3xl font-800 text-indigo">Talk to us</h1>
+    <section className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-6 md:grid-cols-[0.9fr_1.1fr] md:gap-12 md:py-16">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-[0_12px_30px_rgba(31,70,99,0.05)] sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-sage">We’re here to help</p>
+        <h1 className="mt-3 font-display text-3xl font-800 text-indigo">Talk to us</h1>
         <p className="mt-4 text-sm leading-relaxed text-ink/65">
           Whether you're a school interested in piloting EduNotify or a
           parent with a question, we'd like to hear from you.
         </p>
 
-        <ul className="mt-8 flex flex-col gap-5 text-sm text-ink/70">
-          <li className="flex items-start gap-3">
-            <Mail size={17} className="mt-0.5 text-gold" />
-            <span>demo.edunotify@gmail.com</span>
+        <ul className="mt-8 flex flex-col gap-4 text-sm text-ink/70">
+          <li className="flex items-center gap-3 rounded-xl bg-main/70 p-3.5">
+            <Mail size={17} className="shrink-0 text-indigo" />
+            <a href="mailto:demo.edunotify@gmail.com" className="break-all font-medium hover:text-indigo">demo.edunotify@gmail.com</a>
           </li>
-          <li className="flex items-start gap-3">
-            <Phone size={17} className="mt-0.5 text-gold" />
-            <span>+233 534721702</span>
+          <li className="flex items-center gap-3 rounded-xl bg-main/70 p-3.5">
+            <Phone size={17} className="shrink-0 text-indigo" />
+            <a href="tel:+233534721702" className="font-medium hover:text-indigo">+233 534721702</a>
           </li>
-          <li className="flex items-start gap-3">
-            <MapPin size={17} className="mt-0.5 text-gold" />
+          <li className="flex items-center gap-3 rounded-xl bg-main/70 p-3.5">
+            <MapPin size={17} className="shrink-0 text-indigo" />
             <span>Kasoa, Central Region, Ghana</span>
           </li>
         </ul>
       </div>
 
       {sent ? (
-        <div className="flex flex-col items-start justify-center rounded-2xl border border-line bg-white p-8">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage/20 text-sage">
+        <div role="status" className="flex flex-col items-start justify-center rounded-2xl border border-sage/20 bg-white p-8 shadow-[0_12px_30px_rgba(31,70,99,0.05)]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-sage/15 text-sage">
             ✓
           </span>
           <h2 className="mt-4 font-display text-xl font-700 text-indigo">Message sent</h2>
@@ -75,7 +76,7 @@ export default function Contact() {
           </p>
         </div>
       ) : (
-        <FormShell title="Send a message" onSubmit={handleSubmit}>
+        <FormShell title="Send a message" subtitle="We usually reply within a couple of business days." onSubmit={handleSubmit}>
           <FormField
             label="Full name"
             name="name"
@@ -83,6 +84,7 @@ export default function Contact() {
             onChange={handleChange}
             placeholder="Your name"
             icon={User}
+            autoComplete="name"
           />
           <FormField
             label="Email address"
@@ -92,6 +94,7 @@ export default function Contact() {
             onChange={handleChange}
             placeholder="you@example.com"
             icon={Mail}
+            autoComplete="email"
           />
           <FormTextarea
             label="Message"

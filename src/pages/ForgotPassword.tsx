@@ -31,9 +31,9 @@ export default function ForgotPassword() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20">
+    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-16">
       {sent ? (
-        <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white/60 p-8 text-center shadow-sm shadow-indigo/5">
+        <div role="status" className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-[0_18px_50px_rgba(31,70,99,0.09)]">
           <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-sage/20 text-sage">
             ✓
           </span>
@@ -68,6 +68,7 @@ export default function ForgotPassword() {
             onChange={handleChange}
             placeholder="you@school.edu.gh"
             icon={Mail}
+            autoComplete="email"
           />
           <SubmitButton loading={loading}>Send reset link</SubmitButton>
         </FormShell>

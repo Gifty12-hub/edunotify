@@ -32,7 +32,7 @@ const pillars: Pillar[] = [
 export default function About() {
   return (
     <>
-      <section className="mx-auto max-w-4xl px-6 py-20 text-center">
+      <section className="mx-auto max-w-4xl px-5 py-14 text-center sm:px-6 md:py-20">
         <span className="inline-flex items-center rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-indigo">
           About EduNotify
         </span>
@@ -48,11 +48,11 @@ export default function About() {
         </p>
       </section>
 
-      <section className="border-t border-line bg-ivory-deep">
+      <section className="border-y border-line bg-ivory-deep">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 sm:grid-cols-2">
           {pillars.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-2xl border border-line bg-white p-7">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo/10 text-indigo">
+            <div key={title} className="rounded-2xl border border-line bg-white p-6 shadow-[0_8px_24px_rgba(38,50,56,0.04)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-7">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo/10 text-indigo">
                 <Icon size={18} />
               </span>
               <h2 className="mt-4 font-display text-lg font-700 text-indigo">{title}</h2>
@@ -62,7 +62,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-6 py-20">
+      <section className="mx-auto max-w-4xl px-5 py-14 sm:px-6 md:py-20">
         <h2 className="font-display text-2xl font-700 text-indigo">Where we're headed</h2>
         <p className="mt-4 text-sm leading-relaxed text-ink/65">
           EduNotify started as an idea to solve a problem seen firsthand in

@@ -5,10 +5,13 @@ import { useApiRequest } from "../hooks/useApiRequest";
 import { getOrganizationStats, getStats } from "../lib/api";
 import type { OrganizationStatsResponse, StatsResponse } from "../types/api";
 import { useAuth } from "../context/useAuth";
+import PageHeader from "../components/PageHeader";
 import ParentDashboard from "./ParentDashboard";
 
 interface LoginNavState {
   justLoggedIn?: boolean;
+  schoolName?: string | null;
+  schoolEmail?: string;
 }
 
 const statusDot = { sent: "bg-sage", failed: "bg-clay", pending: "bg-gold" };
@@ -43,12 +46,10 @@ function OrganizationDashboard() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div>
-        <h1 className="font-display text-3xl font-800 tracking-[-0.02em] text-indigo">Organisation dashboard</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/60">
-          Track school adoption and account activity across EduNotify.
-        </p>
-      </div>
+      <PageHeader
+        title="Organisation dashboard"
+        description="Track school adoption and account activity across EduNotify."
+      />
 
       {loading && <p role="status" className="mt-6 text-sm text-ink/50">Loading school data…</p>}
       {isError && <p role="alert" className="mt-6 text-sm text-clay">Couldn&apos;t load school data: {errMessage}</p>}
@@ -132,21 +133,24 @@ function SchoolDashboard() {
       {state?.justLoggedIn && (
         <div className="mb-6 flex items-center gap-2 rounded-xl border border-sage/30 bg-sage/10 px-4 py-3 text-sm text-sage">
           <CheckCircle2 size={17} />
-          Welcome back. Your school workspace is ready.
+          <div>
+            <p className="font-semibold">
+              {state.schoolName ? `Welcome to ${state.schoolName}` : "Welcome back"}
+            </p>
+            {state.schoolEmail && <p className="mt-1">School email: {state.schoolEmail}</p>}
+          </div>
         </div>
       )}
 
-      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div>
-          <h1 className="font-display text-3xl font-800 tracking-[-0.02em] text-indigo">Overview</h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/60">
-            Keep families close to the learning happening in your classrooms.
-          </p>
-        </div>
-        <Link to="/dashboard/results" className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-4 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-indigo-light">
-          <FileUp size={17} /> Upload results
-        </Link>
-      </div>
+      <PageHeader
+        title="Overview"
+        description="Keep families close to the learning happening in your classrooms."
+        action={
+          <Link to="/dashboard/results" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-light">
+            <FileUp size={17} /> Upload results
+          </Link>
+        }
+      />
 
       {loading && <p className="mt-6 text-sm text-ink/50">Loading…</p>}
       {isError && <p className="mt-6 text-sm text-clay">Couldn't load your numbers: {errMessage}</p>}

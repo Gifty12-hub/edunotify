@@ -3,6 +3,7 @@ import { Megaphone } from "lucide-react";
 import { useApiRequest } from "../hooks/useApiRequest";
 import { broadcastNotification, getNotificationAudio, getNotifications } from "../lib/api";
 import ListenButton from "../components/ListenButton";
+import PageHeader from "../components/PageHeader";
 import type { BulkSendSummary, NotificationRecord } from "../types/api";
 
 const statusStyle = {
@@ -39,17 +40,18 @@ export default function Notifications() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="font-display text-2xl font-700 text-indigo">Notifications</h1>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/60">
-        Message all parents at once, and see what was delivered.
-      </p>
+      <PageHeader
+        title="Notifications"
+        description="Message all parents at once, and see what was delivered."
+      />
 
-      <form onSubmit={handleBroadcast} className="mt-6 flex flex-col gap-3 rounded-2xl border border-line bg-white p-5">
+      <form onSubmit={handleBroadcast} className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_rgba(38,50,56,0.04)] sm:p-6">
         <input
           value={className}
           onChange={(e) => setClassName(e.target.value)}
           placeholder="Class (leave empty for the whole school)"
-          className="rounded-md border border-line bg-ivory px-3 py-2 text-sm outline-none focus:border-indigo focus:bg-white"
+          aria-label="Target class (optional)"
+          className="min-h-11 rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10"
         />
         <textarea
           value={message}
@@ -57,9 +59,10 @@ export default function Notifications() {
           rows={3}
           required
           placeholder="e.g. PTA meeting on Friday at 4:00 PM"
-          className="rounded-md border border-line bg-ivory px-3 py-2 text-sm outline-none focus:border-indigo focus:bg-white"
+          aria-label="Message to send"
+          className="min-h-28 resize-y rounded-xl border border-line bg-main/70 px-3.5 py-3 text-sm outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10"
         />
-        <label className="flex items-center gap-2 text-sm text-ink/70">
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-ink/70">
           <input type="checkbox" checked={translate} onChange={(e) => setTranslate(e.target.checked)} />
           Translate for each parent's language (AI). Check important notices with a native speaker first.
         </label>
@@ -67,7 +70,7 @@ export default function Notifications() {
         {broadcast.data && (
           <p className="text-sm text-ink/70">{broadcast.data.sent} sent, {broadcast.data.failed} failed.</p>
         )}
-        <button disabled={broadcast.loading} className="inline-flex items-center gap-2 self-start rounded-lg bg-indigo px-4 py-2.5 text-sm font-semibold text-ivory disabled:opacity-60">
+        <button disabled={broadcast.loading} className="inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-light disabled:opacity-60">
           <Megaphone size={16} /> {broadcast.loading ? "Sending…" : "Send to parents"}
         </button>
       </form>

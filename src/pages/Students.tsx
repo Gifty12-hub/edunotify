@@ -6,6 +6,7 @@ import ListenButton from "../components/ListenButton";
 import { languageLabel, type Channel, type Language, type ParentAccount, type StudentRecord } from "../types/api";
 import { useAuth } from "../context/useAuth";
 import { whatsAppLink } from "../lib/whatsapp";
+import PageHeader from "../components/PageHeader";
 
 const channelIcon = { sms: Phone, whatsapp: MessageCircle, email: Mail };
 const channelLabel = { sms: "SMS", whatsapp: "WhatsApp", email: "Email" };
@@ -24,7 +25,7 @@ interface NewStudent {
 const emptyForm: NewStudent = { fullName: "", className: "", parentName: "", phone: "", email: "", channel: "whatsapp", language: "en", listenLink: false };
 
 const inputClass =
-  "w-full rounded-md border border-line bg-ivory px-3 py-2 text-sm text-ink outline-none focus:border-indigo focus:bg-white";
+  "min-h-11 w-full rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
 
 /** Lets an admin create or reset a parent's portal login. The password shows once. */
 function PortalAccess({ student }: { student: StudentRecord }) {
@@ -125,20 +126,19 @@ export default function Students() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
-          <h1 className="font-display text-2xl font-700 text-indigo">Students</h1>
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink/60">
-            Every student linked to a parent or guardian contact.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-4 py-3 text-sm font-semibold text-ivory hover:bg-indigo-light"
-        >
-          <UserPlus size={17} /> Add student
-        </button>
-      </div>
+      <PageHeader
+        title="Students"
+        description="Every student linked to a parent or guardian contact."
+        action={
+          <button
+            onClick={() => setShowForm((v) => !v)}
+            aria-expanded={showForm}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-light"
+          >
+            <UserPlus size={17} /> {showForm ? "Cancel" : "Add student"}
+          </button>
+        }
+      />
 
       {notice && <p className="mt-4 rounded-lg bg-sage/10 px-3 py-2 text-sm text-sage">{notice}</p>}
 

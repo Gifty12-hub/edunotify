@@ -5,10 +5,11 @@ import { downloadResultsTemplate, getResults, getStudents, notifyResults, previe
 import { whatsAppLink } from "../lib/whatsapp";
 import ListenButton from "../components/ListenButton";
 import { previewVoice } from "../lib/api";
+import PageHeader from "../components/PageHeader";
 import type { ResultsNotifySummary, ResultsPreview, StudentRecord, UploadResultsSummary } from "../types/api";
 
 const inputClass =
-  "rounded-md border border-line bg-ivory px-3 py-2 text-sm text-ink outline-none focus:border-indigo focus:bg-white";
+  "min-h-11 rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
 
 const thisYear = new Date().getFullYear();
 
@@ -141,10 +142,10 @@ export default function Results() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <h1 className="font-display text-2xl font-700 text-indigo">Results</h1>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/60">
-        Enter every subject's scores for a class, save them, then send each parent a summary of their child's results.
-      </p>
+      <PageHeader
+        title="Results"
+        description="Enter every subject's scores for a class, save them, then send each parent a summary of their child's results."
+      />
 
       {roster.isError && <p className="mt-4 text-sm text-clay">{roster.errMessage}</p>}
 

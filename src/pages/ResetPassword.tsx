@@ -51,15 +51,15 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white/60 p-8 text-center shadow-sm shadow-indigo/5">
+      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-16">
+        <div role="alert" className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-[0_18px_50px_rgba(31,70,99,0.09)]">
           <h1 className="font-display text-xl font-700 text-indigo">Invalid or missing link</h1>
           <p className="mt-2 text-sm leading-relaxed text-ink/60">
             This reset link is missing its token. Request a new one below.
           </p>
           <Link
             to="/forgot-password"
-            className="mt-6 inline-block rounded-lg bg-indigo px-5 py-2.5 text-sm font-semibold text-ivory hover:bg-indigo-light"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-light"
           >
             Request a new link
           </Link>
@@ -69,9 +69,9 @@ export default function ResetPassword() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20">
+    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-16">
       {done ? (
-        <div className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white/60 p-8 text-center shadow-sm shadow-indigo/5">
+        <div role="status" className="mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-[0_18px_50px_rgba(31,70,99,0.09)]">
           <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-sage/20 text-sage">
             ✓
           </span>
@@ -81,7 +81,7 @@ export default function ResetPassword() {
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-block rounded-lg bg-indigo px-5 py-2.5 text-sm font-semibold text-ivory hover:bg-indigo-light"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-light"
           >
             Go to log in
           </Link>
@@ -96,6 +96,7 @@ export default function ResetPassword() {
             onChange={handleChange}
             placeholder="At least 8 characters"
             icon={Lock}
+            autoComplete="new-password"
             error={error && !values.confirmPassword ? error : undefined}
           />
           <FormField
@@ -106,6 +107,7 @@ export default function ResetPassword() {
             onChange={handleChange}
             placeholder="Re-enter your new password"
             icon={Lock}
+            autoComplete="new-password"
             error={error ? error : undefined}
           />
           <SubmitButton loading={loading}>Reset password</SubmitButton>

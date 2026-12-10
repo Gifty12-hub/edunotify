@@ -63,17 +63,18 @@ export default function Navbar() {
         </div>
 
         <button
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-white md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 text-white transition-colors hover:bg-white/10 md:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
+          aria-controls="mobile-navigation"
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-white/10 bg-[#1f4663] px-6 pb-6 md:hidden">
+        <div id="mobile-navigation" className="border-t border-white/10 bg-[#1f4663] px-6 pb-6 md:hidden">
           <div className="flex flex-col gap-4 pt-4">
             {links.map((l) => (
               <NavLink

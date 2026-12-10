@@ -68,7 +68,7 @@ export default function ChatAssistantWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-60 flex flex-col items-end gap-3">
+    <div className="fixed bottom-3 right-3 z-60 flex flex-col items-end gap-3 sm:bottom-5 sm:right-5">
       {open && (
         <section
           aria-label="EduNotify assistant"
@@ -191,11 +191,11 @@ export default function ChatAssistantWidget() {
         onClick={() => setOpen((current) => !current)}
         aria-label={open ? "Close assistant" : "Open EduNotify assistant"}
         aria-expanded={open}
-        className="flex h-14 items-center gap-2.5 rounded-full bg-[#1f4663] px-5 text-sm font-semibold text-white shadow-[0_8px_25px_rgba(31,70,99,0.3)] transition-transform hover:-translate-y-0.5 hover:bg-indigo"
+        className="flex h-14 items-center gap-2.5 rounded-full bg-[#1f4663] px-5 text-sm font-semibold text-white shadow-[0_8px_25px_rgba(31,70,99,0.3)] transition-transform hover:-translate-y-0.5 hover:bg-indigo max-[480px]:h-12 max-[480px]:w-12 max-[480px]:justify-center max-[480px]:px-0"
       >
         {open ? <X size={20} /> : <MessageCircle size={20} />}
-        <span>{open ? "Close" : "Ask EduNotify"}</span>
-        {!open && <Sparkles size={15} className="text-gold" />}
+        <span className="max-[480px]:sr-only">{open ? "Close" : "Ask EduNotify"}</span>
+        {!open && <Sparkles size={15} className="text-gold max-[480px]:hidden" />}
       </button>
     </div>
   );

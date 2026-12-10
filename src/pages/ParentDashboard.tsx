@@ -5,9 +5,10 @@ import { changePassword, getNotificationAudio, getPortalChildren, getPortalMessa
 import ListenButton from "../components/ListenButton";
 import { useAuth } from "../context/useAuth";
 import type { PortalChild, PortalMessage } from "../types/api";
+import PageHeader from "../components/PageHeader";
 
 const inputClass =
-  "w-full rounded-md border border-line bg-ivory px-3 py-2 text-sm text-ink outline-none focus:border-indigo focus:bg-white";
+  "min-h-11 w-full rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
 
 /** What a parent sees. Every number comes from the school's saved results. */
 export default function ParentDashboard() {
@@ -38,13 +39,11 @@ export default function ParentDashboard() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">Parent portal</p>
-      <h1 className="mt-2 font-display text-3xl font-800 tracking-[-0.02em] text-indigo">
-        Hello, {user?.fullName ?? "parent"}.
-      </h1>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/60">
-        See your child's results and the messages your school sent you.
-      </p>
+      <PageHeader
+        eyebrow="Parent portal"
+        title={`Hello, ${user?.fullName ?? "parent"}.`}
+        description="See your child's results and the messages your school sent you."
+      />
 
       {kids.isError && <p className="mt-6 text-sm text-clay">{kids.errMessage}</p>}
       {!kids.loading && children.length === 0 && !kids.isError && (

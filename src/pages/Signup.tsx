@@ -64,13 +64,20 @@ export default function Signup() {
 
     if (result) {
       setSession(result.user, { accessToken: result.token });
-      navigate("/dashboard", { state: { justLoggedIn: true } });
+      navigate("/dashboard", {
+        state: {
+          justLoggedIn: true,
+          schoolName: values.schoolName,
+          schoolEmail: result.user.email,
+        },
+      });
     }
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20">
+    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-16">
       <FormShell
+        wide
         title="Register your school"
         subtitle="Create the school's workspace and your admin account."
         onSubmit={handleSubmit}
@@ -83,79 +90,94 @@ export default function Signup() {
           </>
         }
       >
-        <FormField
-          label="Your full name"
-          name="fullName"
-          value={values.fullName}
-          onChange={handleChange}
-          placeholder="e.g. Abena Owusu"
-          icon={User}
-        />
-        <FormField
-          label="Your email address"
-          type="email"
-          name="email"
-          value={values.email}
-          onChange={handleChange}
-          placeholder="you@example.com"
-          icon={Mail}
-        />
-        <FormField
-          label="Password"
-          type="password"
-          name="password"
-          value={values.password}
-          onChange={handleChange}
-          placeholder="At least 8 characters"
-          icon={Lock}
-        />
-
-        <div className="mt-2 border-t border-line pt-5">
-          <span className="text-sm font-medium text-ink/80">School details</span>
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField
+            label="Your full name"
+            name="fullName"
+            value={values.fullName}
+            onChange={handleChange}
+            placeholder="e.g. Abena Owusu"
+            icon={User}
+            autoComplete="name"
+          />
+          <FormField
+            label="Your email address"
+            type="email"
+            name="email"
+            value={values.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            icon={Mail}
+            autoComplete="email"
+          />
+          <div className="md:col-span-2">
+            <FormField
+              label="Password"
+              type="password"
+              name="password"
+              value={values.password}
+              onChange={handleChange}
+              placeholder="At least 8 characters"
+              icon={Lock}
+              autoComplete="new-password"
+            />
+          </div>
         </div>
 
-        <FormField
-          label="School name"
-          name="schoolName"
-          value={values.schoolName}
-          onChange={handleChange}
-          placeholder="e.g. Kasoa Presby Basic School"
-          icon={SchoolIcon}
-        />
-        <FormField
-          label="Region"
-          name="region"
-          value={values.region}
-          onChange={handleChange}
-          placeholder="e.g. Central Region"
-          icon={MapPin}
-        />
-        <FormField
-          label="Town"
-          name="town"
-          value={values.town}
-          onChange={handleChange}
-          placeholder="e.g. Kasoa"
-          icon={MapPin}
-        />
-        <FormField
-          label="School contact email"
-          type="email"
-          name="contactEmail"
-          value={values.contactEmail}
-          onChange={handleChange}
-          placeholder="office@school.edu.gh"
-          icon={Mail}
-        />
-        <FormField
-          label="School contact phone"
-          type="tel"
-          name="contactPhone"
-          value={values.contactPhone}
-          onChange={handleChange}
-          placeholder="0XX XXX XXXX"
-          icon={Phone}
-        />
+        <div className="mt-2 border-t border-line pt-5">
+          <p className="text-base font-semibold text-indigo">School details</p>
+          <p className="mt-1 text-sm text-ink/55">Add the contact information families can use to reach your school.</p>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <FormField
+              label="School name"
+              name="schoolName"
+              value={values.schoolName}
+              onChange={handleChange}
+              placeholder="e.g. Kasoa Presby Basic School"
+              icon={SchoolIcon}
+              autoComplete="organization"
+            />
+          </div>
+          <FormField
+            label="Region"
+            name="region"
+            value={values.region}
+            onChange={handleChange}
+            placeholder="e.g. Central Region"
+            icon={MapPin}
+          />
+          <FormField
+            label="Town"
+            name="town"
+            value={values.town}
+            onChange={handleChange}
+            placeholder="e.g. Kasoa"
+            icon={MapPin}
+          />
+          <FormField
+            label="School contact email"
+            type="email"
+            name="contactEmail"
+            value={values.contactEmail}
+            onChange={handleChange}
+            placeholder="office@school.edu.gh"
+            icon={Mail}
+            autoComplete="email"
+          />
+          <FormField
+            label="School contact phone"
+            type="tel"
+            name="contactPhone"
+            value={values.contactPhone}
+            onChange={handleChange}
+            placeholder="0XX XXX XXXX"
+            icon={Phone}
+            autoComplete="tel"
+          />
+        </div>
 
         {isError && (
           <p className="rounded-lg bg-clay/10 px-3 py-2 text-sm text-clay">{errMessage}</p>

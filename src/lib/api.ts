@@ -5,7 +5,7 @@
 // to think about auth headers.
 
 import type {
-  Channel, Language, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, StatsResponse, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary,
+  Channel, Language, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, StatsResponse, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary, OrganizationStatsResponse,
 } from "../types/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://edunotify-backend.onrender.com/api";
@@ -133,6 +133,10 @@ export function getNotifications() {
 
 export function getStats() {
   return apiFetch<StatsResponse>("/stats");
+}
+
+export function getOrganizationStats() {
+  return apiFetch<OrganizationStatsResponse>("/stats/organization");
 }
 
 export function getResults(params: { className?: string; term: string; academicYear: string }) {
