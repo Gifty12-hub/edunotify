@@ -34,15 +34,15 @@ export interface SchoolUser {
   fullName: string;
   email: string;
   role: "admin" | "teacher";
-  assignedClasses: string[];
-  assignedSubjects: string[];
+  assignedClasses?: string[];
+  assignedSubjects?: string[];
 }
 
 export interface AssessmentRecord {
   _id: string;
   subject: string;
   title: string;
-  category: "assessment" | "assignment";
+  category: "assessment" | "assignment" | "quiz" | "classwork" | "homework";
   score: number;
   maxScore: number;
   date: string;
@@ -52,11 +52,17 @@ export interface AssessmentRecord {
   student: Pick<StudentRecord, "_id" | "fullName" | "studentId" | "className" | "schoolLevel">;
 }
 
+export interface AssessmentNotification {
+  status: "sent" | "failed" | "skipped";
+  channel: Channel | null;
+  error?: string;
+}
+
 export interface PortalAssessment {
   _id: string;
   subject: string;
   title: string;
-  category: "assessment" | "assignment";
+  category: "assessment" | "assignment" | "quiz" | "classwork" | "homework";
   score: number;
   maxScore: number;
   date: string;
@@ -133,6 +139,50 @@ export interface PortalChild {
   school?: string;
   terms: PortalTerm[];
   assessments?: PortalAssessment[];
+  medical?: StudentMedicalRecord | null;
+}
+
+export interface StudentMedicalRecord {
+  _id?: string;
+  allergies?: string;
+  conditions?: string;
+  medications?: string;
+  bloodGroup?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  notes?: string;
+  updatedAt?: string;
+  updatedBy?: { fullName: string };
+}
+
+export interface MedicalStudent {
+  student: Pick<StudentRecord, "_id" | "fullName" | "studentId" | "className" | "schoolLevel">;
+  record: StudentMedicalRecord | null;
+}
+
+export interface SchoolFeeRecord {
+  _id: string;
+  title: string;
+  amount: number;
+  paidAmount: number;
+  balance: number;
+  status: "unpaid" | "partial" | "paid";
+  currency: "GHS";
+  academicYear: string;
+  term?: string;
+  dueDate?: string;
+  payments: { amount: number; method: "cash" | "bank" | "mobile_money" | "paystack"; reference?: string; paidAt: string }[];
+  student: Pick<StudentRecord, "_id" | "fullName" | "studentId" | "className">;
+}
+
+export interface AnnouncementRecord {
+  _id: string;
+  title: string;
+  message: string;
+  className?: string;
+  delivery: { sent: number; failed: number };
+  createdAt: string;
+  createdBy?: { fullName: string };
 }
 
 export interface PortalMessage {

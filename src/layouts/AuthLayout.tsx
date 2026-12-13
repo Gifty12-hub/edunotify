@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Wrapper from "./Wrapper";
 import Sidebar from "../components/Sidebar";
+import PortalErrorBoundary from "../components/PortalErrorBoundary";
 
 /**
  * Layout for every authenticated page (the school dashboard area).
@@ -12,6 +13,7 @@ import Sidebar from "../components/Sidebar";
  */
 export default function AuthLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
     <Wrapper>
@@ -41,7 +43,9 @@ export default function AuthLayout() {
             </button>
             <span className="font-display text-lg font-700 text-indigo">EduNotify</span>
           </div>
-          <Outlet />
+          <PortalErrorBoundary key={pathname}>
+            <Outlet />
+          </PortalErrorBoundary>
         </main>
       </div>
     </Wrapper>

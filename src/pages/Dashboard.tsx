@@ -27,8 +27,8 @@ export default function Dashboard() {
 
 function TeacherDashboard() {
   const { user } = useAuth();
-  const assignedClasses = user?.assignedClasses ?? [];
-  const assignedSubjects = user?.assignedSubjects ?? [];
+  const assignedClasses = Array.isArray(user?.assignedClasses) ? user.assignedClasses : [];
+  const assignedSubjects = Array.isArray(user?.assignedSubjects) ? user.assignedSubjects : [];
 
   return (
     <div className="mx-auto max-w-6xl">

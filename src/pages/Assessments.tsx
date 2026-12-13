@@ -4,7 +4,7 @@ import { useAuth } from "../context/useAuth";
 import PageHeader from "../components/PageHeader";
 import { useApiRequest } from "../hooks/useApiRequest";
 import { createAssessment, getAssessments, getStudents } from "../lib/api";
-import type { AssessmentRecord, StudentRecord } from "../types/api";
+import type { AssessmentNotification, AssessmentRecord, StudentRecord } from "../types/api";
 
 const inputClass =
   "min-h-11 w-full rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
@@ -14,20 +14,21 @@ export default function Assessments() {
   const { user } = useAuth();
   const roster = useApiRequest<{ students: StudentRecord[] }>();
   const records = useApiRequest<{ assessments: AssessmentRecord[] }>();
-  const save = useApiRequest<{ assessment: AssessmentRecord }>();
+  const save = useApiRequest<{ assessment: AssessmentRecord; notification?: AssessmentNotification }>();
   const [className, setClassName] = useState("");
   const [studentId, setStudentId] = useState("");
   const [subject, setSubject] = useState(() =>
     user?.role === "teacher" ? user.assignedSubjects?.[0] ?? "" : ""
   );
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<"assessment" | "assignment">("assessment");
+  const [category, setCategory] = useState<"assessment" | "assignment" | "quiz" | "classwork" | "homework">("assessment");
   const [score, setScore] = useState("");
   const [maxScore, setMaxScore] = useState("100");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [term, setTerm] = useState("Term 1");
   const [academicYear, setAcademicYear] = useState(`${thisYear - 1}/${thisYear}`);
   const [remarks, setRemarks] = useState("");
+  const [notifyParent, setNotifyParent] = useState(true);
 
   useEffect(() => {
     roster.request(() => getStudents());
@@ -70,11 +71,13 @@ export default function Assessments() {
       term,
       academicYear,
       remarks: remarks.trim() || undefined,
+      notifyParent,
     }));
     if (!result) return;
     setTitle("");
     setScore("");
     setRemarks("");
+    setNotifyParent(true);
     await records.request(() => getAssessments({ className }));
   };
 
@@ -112,9 +115,12 @@ export default function Assessments() {
         ) : (
           <input className={inputClass} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Subject" required />
         )}
-        <select className={inputClass} value={category} onChange={(event) => setCategory(event.target.value as "assessment" | "assignment")}>
+        <select className={inputClass} value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
           <option value="assessment">Assessment / test</option>
           <option value="assignment">Assignment</option>
+          <option value="quiz">Quiz</option>
+          <option value="classwork">Classwork</option>
+          <option value="homework">Homework</option>
         </select>
         <input className={inputClass} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Record title, e.g. Fractions quiz" required />
         <div className="grid grid-cols-2 gap-3">
@@ -127,8 +133,24 @@ export default function Assessments() {
         </select>
         <input className={inputClass} value={academicYear} onChange={(event) => setAcademicYear(event.target.value)} placeholder="Academic year, e.g. 2025/2026" required />
         <textarea className={`${inputClass} min-h-20 md:col-span-2`} value={remarks} onChange={(event) => setRemarks(event.target.value)} placeholder="Optional feedback for the parent" rows={2} />
+        <label className="flex items-start gap-3 text-sm text-ink md:col-span-2">
+          <input
+            type="checkbox"
+            className="mt-1 accent-indigo"
+            checked={notifyParent}
+            onChange={(event) => setNotifyParent(event.target.checked)}
+          />
+          <span>Send this update to the parent after saving, using their preferred channel (including WhatsApp).</span>
+        </label>
         {save.isError && <p role="alert" className="text-sm text-clay md:col-span-2">{save.errMessage}</p>}
-        {save.isSuccess && <p role="status" className="text-sm text-sage md:col-span-2">Record saved and visible in the linked parent's portal.</p>}
+        {save.isSuccess && (
+          <p role="status" className={`text-sm md:col-span-2 ${save.data?.notification?.status === "failed" ? "text-clay" : "text-sage"}`}>
+            Record saved and visible in the linked parent's portal.
+            {save.data?.notification?.status === "sent" && ` Parent notified by ${save.data.notification.channel}.`}
+            {save.data?.notification?.status === "failed" && ` Parent notification failed: ${save.data.notification.error ?? "delivery issue"}`}
+            {save.data?.notification?.status === "skipped" && ` Parent was not notified: ${save.data.notification.error}`}
+          </p>
+        )}
         <button
           disabled={save.loading || !className || !studentId || (user?.role === "teacher" && !teacherSubjects.length)}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-light disabled:opacity-60 md:col-span-2"
@@ -142,11 +164,11 @@ export default function Assessments() {
         {!className && <p className="mt-4 text-sm text-ink/50">Choose a class to see its recent records.</p>}
         {records.loading && <p className="mt-4 text-sm text-ink/50">Loading records…</p>}
         {records.isError && <p role="alert" className="mt-4 text-sm text-clay">{records.errMessage}</p>}
-        {className && !records.loading && !records.isError && (records.data?.assessments.length ?? 0) === 0 && (
+        {className && !records.loading && !records.isError && (records.data?.assessments?.length ?? 0) === 0 && (
           <p className="mt-4 text-sm text-ink/50">No assessment or assignment records for this class yet.</p>
         )}
         <div className="mt-4 divide-y divide-line">
-          {records.data?.assessments.map((record) => (
+          {(records.data?.assessments ?? []).map((record) => (
             <article key={record._id} className="flex flex-col justify-between gap-2 py-4 first:pt-0 sm:flex-row sm:items-center">
               <div>
                 <p className="text-sm font-semibold text-ink">{record.student.fullName} · {record.subject}</p>

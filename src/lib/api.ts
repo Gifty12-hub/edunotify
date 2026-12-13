@@ -5,7 +5,7 @@
 // to think about auth headers.
 
 import type {
-  AssessmentRecord, Channel, Language, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, SchoolLevel, SchoolUser, StatsResponse, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary, OrganizationStatsResponse,
+  AnnouncementRecord, AssessmentNotification, AssessmentRecord, Channel, Language, MedicalStudent, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, SchoolFeeRecord, SchoolLevel, SchoolUser, StatsResponse, StudentMedicalRecord, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary, OrganizationStatsResponse,
 } from "../types/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://edunotify-backend.onrender.com/api";
@@ -155,15 +155,78 @@ export function createAssessment(body: {
   studentId: string;
   subject: string;
   title: string;
-  category: "assessment" | "assignment";
+  category: "assessment" | "assignment" | "quiz" | "classwork" | "homework";
   score: number;
   maxScore: number;
   date: string;
   term: string;
   academicYear: string;
   remarks?: string;
+  notifyParent?: boolean;
 }) {
-  return apiFetch<{ assessment: AssessmentRecord }>("/assessments", { method: "POST", body });
+  return apiFetch<{ assessment: AssessmentRecord; notification?: AssessmentNotification }>("/assessments", { method: "POST", body });
+}
+
+export function getMedicalRecords(className?: string) {
+  const q = className ? `?className=${encodeURIComponent(className)}` : "";
+  return apiFetch<{ records: MedicalStudent[] }>(`/medical${q}`);
+}
+
+export function saveMedicalRecord(studentId: string, body: StudentMedicalRecord) {
+  return apiFetch<{ record: StudentMedicalRecord }>(`/medical/${studentId}`, { method: "PUT", body });
+}
+
+export function getSchoolFees() {
+  return apiFetch<{ fees: SchoolFeeRecord[] }>("/fees");
+}
+
+export function createSchoolFee(body: {
+  studentId: string;
+  title: string;
+  amount: number;
+  academicYear: string;
+  term?: string;
+  dueDate?: string;
+}) {
+  return apiFetch<{ fee: SchoolFeeRecord }>("/fees", { method: "POST", body });
+}
+
+export function recordFeePayment(feeId: string, body: {
+  amount: number;
+  method: "cash" | "bank" | "mobile_money";
+  reference?: string;
+}) {
+  return apiFetch<{ fee: SchoolFeeRecord }>(`/fees/${feeId}/payments`, { method: "POST", body });
+}
+
+export function startFeeCheckout(feeId: string) {
+  return apiFetch<{ authorizationUrl: string; reference: string }>(`/fees/${feeId}/checkout`, { method: "POST" });
+}
+
+export function verifyFeePayment(reference: string) {
+  const q = new URLSearchParams({ reference });
+  return apiFetch<{ status: "paid" | "pending" | "failed" }>(`/fees/verify?${q.toString()}`);
+}
+
+export function getPortalFees() {
+  return apiFetch<{ fees: SchoolFeeRecord[] }>("/portal/fees");
+}
+
+export function createAnnouncement(body: {
+  title: string;
+  message: string;
+  className?: string;
+  translate: boolean;
+}) {
+  return apiFetch<{ announcement: AnnouncementRecord }>("/announcements", { method: "POST", body });
+}
+
+export function getAnnouncements() {
+  return apiFetch<{ announcements: AnnouncementRecord[] }>("/announcements");
+}
+
+export function getPortalAnnouncements() {
+  return apiFetch<{ announcements: AnnouncementRecord[] }>("/portal/announcements");
 }
 
 export function sendNotification(studentId: string, message: string) {

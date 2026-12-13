@@ -253,7 +253,7 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      {(user?.role === "admin" || user?.role === "teacher") && (
+                      {user?.role === "admin" && (
                         <button
                           onClick={() => editingId === s._id ? setEditingId(null) : beginEdit(s)}
                           className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:text-indigo-light"
@@ -261,13 +261,13 @@ export default function Students() {
                           <Pencil size={14} /> {editingId === s._id ? "Cancel" : "Edit"}
                         </button>
                       )}
-                      <button
+                      {user?.role === "admin" && <button
                         onClick={() => { setMessagingId(messagingId === s._id ? null : s._id); send.reset(); }}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:text-indigo-light"
                       >
                         <Send size={14} /> Message
-                      </button>
-                      {messagingId === s._id && (
+                      </button>}
+                      {user?.role === "admin" && messagingId === s._id && (
                         <form onSubmit={handleSend} className="mt-3 flex flex-col gap-2 text-left">
                           <textarea
                             value={message}

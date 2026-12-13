@@ -29,10 +29,10 @@ in-person PTA meetings. This creates a communication gap:
 
 ## 2. The solution
 
-EduNotify digitises the school-to-parent communication link. Once a school
-uploads results, an individual grade, or a general update through the
-EduNotify dashboard, the platform automatically delivers that information to
-every linked parent or guardian over the channel **they** have chosen:
+EduNotify digitises school operations and the school-to-parent communication
+link. Schools can publish results and general updates to linked parents or
+guardians, and teachers can send individual academic records over the
+preferred channel **they** have chosen:
 
 - **SMS** — for parents without a smartphone or reliable data, and as a
   guaranteed fallback channel.
@@ -49,9 +49,9 @@ reason a parent misses a report.
 
 | User type | What they get |
 |---|---|
-| **School administrators** | A school-wide portal to enroll students, manage staff accounts and class/subject assignments, record results, publish announcements, and manage parent portal access. |
-| **Teachers** | A class- and subject-scoped portal to manage assigned students and enter assessment, assignment, and result records. |
-| **Parents / guardians** | A private portal for linked children, assessment records, term results, and school messages. |
+| **School administrators** | A school-wide portal to enroll students, manage staff accounts and class/subject assignments, track fees and payments, maintain medical records, publish announcements, and manage parent access. |
+| **Teachers** | A class- and subject-scoped portal to enter assessment, assignment, quiz, classwork, and homework records, and view relevant student medical information. |
+| **Parents / guardians** | A private portal for linked children's academic and medical records, fee balances and online payments, and school announcements. Academic updates can also be sent to their preferred channel, including WhatsApp. |
 
 ## 4. How it's expected to operate
 
@@ -61,16 +61,21 @@ reason a parent misses a report.
 3. **The administrator creates teacher accounts** and assigns their classes
    and subjects. Teachers can only access the classes and subjects assigned
    to their account.
-4. **Teachers enter assessment and assignment records** as work is completed.
-   The linked parent can view those records in their private portal alongside
-   term results and school messages.
-5. **The school publishes results or an update** from its dashboard.
-6. **EduNotify's notification service** sends updates through the appropriate
+4. **Teachers enter academic records** (assessments, assignments, quizzes,
+   classwork, and homework) as work is completed. They can choose to notify
+   the linked parent immediately through the parent's preferred channel.
+   Parents can also view those records in their private portal.
+5. **Administrators manage school operations** by recording fees and offline
+   payments, maintaining student medical records, and publishing school or
+   class announcements.
+6. **Parents view their linked children's information** and can initiate
+   Paystack checkout for fees configured for online payment.
+7. **EduNotify's notification service** sends updates through the appropriate
    channel(s) using an SMS gateway (e.g. a local aggregator), the WhatsApp
    Business API, and a transactional email provider.
-7. **Delivery is logged**, so the school can see which parents were reached
+8. **Delivery is logged**, so the school can see which parents were reached
    and follow up directly with those who weren't (e.g. an outdated number).
-8. **AI-powered features** layer on top of this pipeline:
+9. **AI-powered features** layer on top of this pipeline:
    automatic translation of notification text, and early flags for students
    whose results suggest they need extra support, surfaced to teachers
    before end-of-term.
@@ -93,12 +98,12 @@ public website and authenticated school portals:
 - **About page** — the problem EduNotify solves, the approach, and who it's
   for.
 - **Contact us page** — a contact form plus direct contact details.
-- **School admin portal** — student enrollment, teacher assignments, results,
-  and parent account management.
-- **Teacher portal** — assigned-class student access and assessment/assignment
-  record entry.
-- **Parent portal** — linked students' assessment records, term results, and
-  school messages.
+- **School admin portal** — student enrollment, teacher assignments, fee and
+  payment tracking, medical records, announcements, and parent access.
+- **Teacher portal** — assigned-class academic record entry and scoped access
+  to student medical information.
+- **Parent portal** — linked students' academic and medical records, fees,
+  online payment, and school announcements.
 - **AI assistant widget** — an in-app chatbot for general and role-scoped help.
 
 Shared UI is built from reusable, typed components: `Navbar`, `Footer`, and
@@ -212,15 +217,20 @@ The initial role-based portals, student enrollment fields, and assessment
 records are implemented across the frontend and backend repositories. The
 following are the next logical build phases:
 
-1. **Notification service** — integration with an SMS gateway, the
-   WhatsApp Business API, and a transactional email provider, triggered
-   whenever a school publishes a result or update.
+1. **Provider setup and delivery monitoring** — configure production SMS,
+   WhatsApp Business, and email providers and monitor delivery outcomes.
 2. **Multilingual notification templates** — starting with English and
    Twi.
 3. **AI-powered features** — automatic translation, and early-warning
    flags for students whose results indicate they may need extra support.
 4. **Parent-facing mobile app** — a dedicated app for parents as an
    additional channel alongside SMS, WhatsApp, and email.
+
+Online fee checkout uses Paystack. Configure `PAYSTACK_SECRET_KEY` and
+`PAYSTACK_CALLBACK_URL` in the backend environment before enabling it in
+production; never expose the secret key in this frontend. Payment settlement
+uses MongoDB transactions, so the backend database must support transactions
+(for example, MongoDB Atlas or a replica set).
 
 ## 11. Feasibility notes
 

@@ -1,5 +1,5 @@
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
-import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap, Building2, ClipboardList, UserCog } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap, Building2, ClipboardList, UserCog, HeartPulse, Banknote, Megaphone } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
 interface SidebarProps {
@@ -12,7 +12,7 @@ const schoolLinks = [
   { to: "/dashboard/students", label: "Students", icon: Users },
   { to: "/dashboard/results", label: "Results", icon: BookOpenCheck },
   { to: "/dashboard/assessments", label: "Assessments", icon: ClipboardList },
-  { to: "/dashboard/notifications", label: "Notifications", icon: Send },
+  { to: "/dashboard/medical", label: "Medical records", icon: HeartPulse },
 ];
 
 const parentLinks = [
@@ -26,6 +26,9 @@ const organizationLinks = [
 const adminLinks = [
   ...schoolLinks,
   { to: "/dashboard/staff", label: "Teachers", icon: UserCog },
+  { to: "/dashboard/fees", label: "Fees & payments", icon: Banknote },
+  { to: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
+  { to: "/dashboard/notifications", label: "Delivery history", icon: Send },
 ];
 
 export default function Sidebar({ mobile = false, onNavigate }: SidebarProps) {

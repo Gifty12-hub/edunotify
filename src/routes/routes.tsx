@@ -12,6 +12,9 @@ import Results from "../pages/Results";
 import Notifications from "../pages/Notifications";
 import Staff from "../pages/Staff";
 import Assessments from "../pages/Assessments";
+import Medical from "../pages/Medical";
+import Fees from "../pages/Fees";
+import Announcements from "../pages/Announcements";
 
 export interface AppRoute {
   path: string;
@@ -43,10 +46,13 @@ export const staffRoutes: AppRoute[] = [
   { path: "/dashboard/students", element: <Students /> },
   { path: "/dashboard/results", element: <Results /> },
   { path: "/dashboard/assessments", element: <Assessments /> },
-  { path: "/dashboard/notifications", element: <Notifications /> },
+  { path: "/dashboard/medical", element: <Medical /> },
 ];
 
 /** School-wide account management is restricted to administrators. */
 export const adminRoutes: AppRoute[] = [
   { path: "/dashboard/staff", element: <Staff /> },
+  { path: "/dashboard/fees", element: <Fees /> },
+  { path: "/dashboard/announcements", element: <Announcements /> },
+  { path: "/dashboard/notifications", element: <Notifications /> },
 ];

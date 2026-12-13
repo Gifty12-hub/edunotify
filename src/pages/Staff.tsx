@@ -52,8 +52,8 @@ export default function Staff() {
 
   const beginEdit = (teacher: SchoolUser) => {
     setEditingId(teacher._id);
-    setEditClasses(teacher.assignedClasses.join(", "));
-    setEditSubjects(teacher.assignedSubjects.join(", "));
+    setEditClasses(teacher.assignedClasses?.join(", ") ?? "");
+    setEditSubjects(teacher.assignedSubjects?.join(", ") ?? "");
     update.reset();
   };
 
@@ -115,10 +115,10 @@ export default function Staff() {
                 <span className="w-fit rounded-full bg-indigo/10 px-2.5 py-1 text-xs font-medium capitalize text-indigo">{teacher.role}</span>
               </div>
               <p className="mt-3 text-xs text-ink/65">
-                Classes: {teacher.assignedClasses.length ? teacher.assignedClasses.join(", ") : "None"}
+                Classes: {teacher.assignedClasses?.length ? teacher.assignedClasses.join(", ") : "None"}
               </p>
               <p className="mt-1 text-xs text-ink/65">
-                Subjects: {teacher.assignedSubjects.length ? teacher.assignedSubjects.join(", ") : "Class management only"}
+                Subjects: {teacher.assignedSubjects?.length ? teacher.assignedSubjects.join(", ") : "Class management only"}
               </p>
               <button
                 type="button"
