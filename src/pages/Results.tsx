@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Save, Send, Plus, X, Download, Upload } from "lucide-react";
+import { Save, Send, Plus, X, Download, Upload, FileText } from "lucide-react";
 import { useApiRequest } from "../hooks/useApiRequest";
-import { downloadResultsTemplate, getResults, getStudents, notifyResults, previewResults, saveResults, uploadResults } from "../lib/api";
+import { downloadResultsTemplate, getResults, getStudents, notifyResults, previewResults, saveResults, sendReportCards, uploadResults } from "../lib/api";
 import { whatsAppLink } from "../lib/whatsapp";
 import ListenButton from "../components/ListenButton";
 import { previewVoice } from "../lib/api";
@@ -32,6 +32,7 @@ export default function Results() {
   const existing = useApiRequest<{ results: import("../types/api").ResultRecord[] }>();
   const save = useApiRequest<{ saved: number }>();
   const notify = useApiRequest<ResultsNotifySummary>();
+  const reportCards = useApiRequest<ResultsNotifySummary>();
   const preview = useApiRequest<ResultsPreview>();
   const template = useApiRequest<{ url: string; filename: string }>();
   const upload = useApiRequest<UploadResultsSummary>();
@@ -147,11 +148,15 @@ export default function Results() {
     await notify.request(() => notifyResults({ term, academicYear, className, useAi }));
   };
 
+  const handleSendReportCards = async () => {
+    await reportCards.request(() => sendReportCards({ term, academicYear, className }));
+  };
+
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Results"
-        description="Enter every subject's scores for a class, save them, then send each parent a summary of their child's results."
+        description="Save term scores, send results summaries, or generate individual PDF report cards for WhatsApp."
       />
 
       {roster.isError && <p className="mt-4 text-sm text-clay">{roster.errMessage}</p>}
@@ -308,7 +313,7 @@ export default function Results() {
             <div className="mt-4 rounded-2xl border border-line bg-white p-5">
               <p className="text-sm font-semibold text-indigo">Send results to parents</p>
               <p className="mt-1 text-xs text-ink/60">
-                Sends every student in {className} their saved scores for {term}, {academicYear}. A student with no scores saved yet is skipped.
+                Sends every student in {className} their saved scores for {term}, {academicYear}. Students without saved scores are skipped.
               </p>
               <label className="mt-3 flex items-center gap-2 text-sm text-ink/70">
                 <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
@@ -318,11 +323,22 @@ export default function Results() {
                 <button type="button" onClick={handleNotify} disabled={notify.loading} className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2.5 text-sm font-semibold text-indigo disabled:opacity-60">
                   <Send size={16} /> {notify.loading ? "Sending…" : "Send results to parents"}
                 </button>
+                {user?.role === "admin" && (
+                  <button type="button" onClick={handleSendReportCards} disabled={reportCards.loading} className="inline-flex items-center gap-2 rounded-lg bg-indigo px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                    <FileText size={16} /> {reportCards.loading ? "Generating PDFs…" : "Send PDF report cards on WhatsApp"}
+                  </button>
+                )}
               </div>
               {notify.isError && <p className="mt-3 text-sm text-clay">{notify.errMessage}</p>}
               {notify.data && (
                 <p className="mt-3 text-sm text-ink/70">
                   {notify.data.sent} sent, {notify.data.failed} failed, {notify.data.skippedNoResults} skipped (no scores saved yet).
+                </p>
+              )}
+              {reportCards.isError && <p role="alert" className="mt-3 text-sm text-clay">{reportCards.errMessage}</p>}
+              {reportCards.data && (
+                <p role="status" className="mt-3 text-sm text-ink/70">
+                  WhatsApp report cards: {reportCards.data.sent} sent, {reportCards.data.failed} failed, {reportCards.data.skippedNoResults} skipped (no scores saved yet).
                 </p>
               )}
 

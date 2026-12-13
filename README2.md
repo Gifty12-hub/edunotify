@@ -65,17 +65,20 @@ reason a parent misses a report.
    classwork, and homework) as work is completed. They can choose to notify
    the linked parent immediately through the parent's preferred channel.
    Parents can also view those records in their private portal.
-5. **Administrators manage school operations** by recording fees and offline
+5. **Administrators send term report cards** from the Results page. EduNotify
+   generates an individual PDF from each student's saved scores and sends it
+   directly to the linked parent's WhatsApp account.
+6. **Administrators manage school operations** by recording fees and offline
    payments, maintaining student medical records, and publishing school or
    class announcements.
-6. **Parents view their linked children's information** and can initiate
+7. **Parents view their linked children's information** and can initiate
    Paystack checkout for fees configured for online payment.
-7. **EduNotify's notification service** sends updates through the appropriate
+8. **EduNotify's notification service** sends updates through the appropriate
    channel(s) using an SMS gateway (e.g. a local aggregator), the WhatsApp
    Business API, and a transactional email provider.
-8. **Delivery is logged**, so the school can see which parents were reached
+9. **Delivery is logged**, so the school can see which parents were reached
    and follow up directly with those who weren't (e.g. an outdated number).
-9. **AI-powered features** layer on top of this pipeline:
+10. **AI-powered features** layer on top of this pipeline:
    automatic translation of notification text, and early flags for students
    whose results suggest they need extra support, surfaced to teachers
    before end-of-term.
@@ -99,7 +102,8 @@ public website and authenticated school portals:
   for.
 - **Contact us page** — a contact form plus direct contact details.
 - **School admin portal** — student enrollment, teacher assignments, fee and
-  payment tracking, medical records, announcements, and parent access.
+  payment tracking, medical records, announcements, report-card delivery, and
+  parent access.
 - **Teacher portal** — assigned-class academic record entry and scoped access
   to student medical information.
 - **Parent portal** — linked students' academic and medical records, fees,
@@ -231,6 +235,13 @@ Online fee checkout uses Paystack. Configure `PAYSTACK_SECRET_KEY` and
 production; never expose the secret key in this frontend. Payment settlement
 uses MongoDB transactions, so the backend database must support transactions
 (for example, MongoDB Atlas or a replica set).
+
+PDF report cards use the saved term scores. With Meta WhatsApp, configure
+`META_WA_REPORT_TEMPLATE_NAME` as an approved document-header template when
+messaging parents outside the 24-hour service window. Twilio delivery also
+requires `PUBLIC_API_URL` to point to the deployed HTTPS backend so it can
+retrieve a short-lived, encrypted PDF link; Twilio media sends must be within
+an active WhatsApp service window.
 
 ## 11. Feasibility notes
 

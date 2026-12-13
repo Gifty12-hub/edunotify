@@ -273,6 +273,10 @@ export function notifyResults(body: { term: string; academicYear: string; classN
   return apiFetch<ResultsNotifySummary>("/results/notify", { method: "POST", body });
 }
 
+export function sendReportCards(body: { term: string; academicYear: string; className: string }) {
+  return apiFetch<ResultsNotifySummary>("/results/report-cards", { method: "POST", body });
+}
+
 export function previewResults(body: { studentId: string; term: string; academicYear: string; useAi: boolean }) {
   return apiFetch<ResultsPreview>("/results/preview", { method: "POST", body });
 }
