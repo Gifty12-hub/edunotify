@@ -10,6 +10,8 @@ import Dashboard from "../pages/Dashboard";
 import Students from "../pages/Students";
 import Results from "../pages/Results";
 import Notifications from "../pages/Notifications";
+import Staff from "../pages/Staff";
+import Assessments from "../pages/Assessments";
 
 export interface AppRoute {
   path: string;
@@ -40,5 +42,11 @@ export const sharedRoutes: AppRoute[] = [
 export const staffRoutes: AppRoute[] = [
   { path: "/dashboard/students", element: <Students /> },
   { path: "/dashboard/results", element: <Results /> },
+  { path: "/dashboard/assessments", element: <Assessments /> },
   { path: "/dashboard/notifications", element: <Notifications /> },
+];
+
+/** School-wide account management is restricted to administrators. */
+export const adminRoutes: AppRoute[] = [
+  { path: "/dashboard/staff", element: <Staff /> },
 ];

@@ -1,9 +1,9 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { KeyRound, Mail, MessageCircle, Phone, Send, UserPlus } from "lucide-react";
+import { Fragment, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { KeyRound, Mail, MessageCircle, Pencil, Phone, Send, UserPlus } from "lucide-react";
 import { useApiRequest } from "../hooks/useApiRequest";
-import { createParentAccount, createStudent, getStudents, previewVoice, sendNotification } from "../lib/api";
+import { createParentAccount, createStudent, getStudents, previewVoice, sendNotification, updateStudent } from "../lib/api";
 import ListenButton from "../components/ListenButton";
-import { languageLabel, type Channel, type Language, type ParentAccount, type StudentRecord } from "../types/api";
+import { languageLabel, type Channel, type Language, type ParentAccount, type SchoolLevel, type StudentRecord } from "../types/api";
 import { useAuth } from "../context/useAuth";
 import { whatsAppLink } from "../lib/whatsapp";
 import PageHeader from "../components/PageHeader";
@@ -13,7 +13,9 @@ const channelLabel = { sms: "SMS", whatsapp: "WhatsApp", email: "Email" };
 
 interface NewStudent {
   fullName: string;
+  studentId: string;
   className: string;
+  schoolLevel: SchoolLevel;
   parentName: string;
   phone: string;
   email: string;
@@ -22,7 +24,7 @@ interface NewStudent {
   listenLink: boolean;
 }
 
-const emptyForm: NewStudent = { fullName: "", className: "", parentName: "", phone: "", email: "", channel: "whatsapp", language: "en", listenLink: false };
+const emptyForm: NewStudent = { fullName: "", studentId: "", className: "", schoolLevel: "Basic", parentName: "", phone: "", email: "", channel: "whatsapp", language: "en", listenLink: false };
 
 const inputClass =
   "min-h-11 w-full rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
@@ -69,6 +71,7 @@ export default function Students() {
   const { user } = useAuth();
   const list = useApiRequest<{ students: StudentRecord[] }>();
   const add = useApiRequest<{ student: StudentRecord }>();
+  const update = useApiRequest<{ student: StudentRecord }>();
   const send = useApiRequest<unknown>();
 
   const [showForm, setShowForm] = useState(false);
@@ -76,6 +79,8 @@ export default function Students() {
   const [messagingId, setMessagingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ fullName: "", studentId: "", className: "", schoolLevel: "Basic" as SchoolLevel });
 
   const load = () => list.request(() => getStudents());
 
@@ -92,7 +97,9 @@ export default function Students() {
     const result = await add.request(() =>
       createStudent({
         fullName: form.fullName,
+        studentId: form.studentId,
         className: form.className,
+        schoolLevel: form.schoolLevel,
         parent: {
           fullName: form.parentName,
           phone: form.phone,
@@ -122,21 +129,47 @@ export default function Students() {
     }
   };
 
+  const beginEdit = (student: StudentRecord) => {
+    setEditingId(student._id);
+    setEditForm({
+      fullName: student.fullName,
+      studentId: student.studentId ?? "",
+      className: student.className,
+      schoolLevel: student.schoolLevel ?? "Basic",
+    });
+    update.reset();
+  };
+
+  const handleUpdate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingId) return;
+    const result = await update.request(() => updateStudent(editingId, editForm));
+    if (result) {
+      setNotice(`${result.student.fullName}'s details were updated.`);
+      setEditingId(null);
+      load();
+    }
+  };
+
   const students = list.data?.students ?? [];
 
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
         title="Students"
-        description="Every student linked to a parent or guardian contact."
+        description={user?.role === "admin"
+          ? "Enroll students, record their school level and class, and link each family."
+          : "Students in your assigned classes and their parent or guardian contacts."}
         action={
-          <button
-            onClick={() => setShowForm((v) => !v)}
-            aria-expanded={showForm}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-light"
-          >
-            <UserPlus size={17} /> {showForm ? "Cancel" : "Add student"}
-          </button>
+          user?.role === "admin" ? (
+            <button
+              onClick={() => setShowForm((v) => !v)}
+              aria-expanded={showForm}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-light"
+            >
+              <UserPlus size={17} /> {showForm ? "Cancel" : "Enroll student"}
+            </button>
+          ) : undefined
         }
       />
 
@@ -145,7 +178,13 @@ export default function Students() {
       {showForm && (
         <form onSubmit={handleAdd} className="mt-6 grid gap-4 rounded-2xl border border-line bg-white p-6 md:grid-cols-2">
           <input className={inputClass} name="fullName" value={form.fullName} onChange={onChange} placeholder="Student full name" required />
+          <input className={inputClass} name="studentId" value={form.studentId} onChange={onChange} placeholder="Student ID" required />
           <input className={inputClass} name="className" value={form.className} onChange={onChange} placeholder="Class, e.g. Basic 4" required />
+          <select className={inputClass} name="schoolLevel" value={form.schoolLevel} onChange={onChange}>
+            <option value="Basic">Basic</option>
+            <option value="JHS">JHS</option>
+            <option value="SHS">SHS</option>
+          </select>
           <input className={inputClass} name="parentName" value={form.parentName} onChange={onChange} placeholder="Parent full name" required />
           <input className={inputClass} name="phone" value={form.phone} onChange={onChange} placeholder="Parent phone, e.g. 0244123456" required />
           <input className={inputClass} name="email" type="email" value={form.email} onChange={onChange} placeholder="Parent email (needed for email)" required={form.channel === "email"} />
@@ -185,6 +224,8 @@ export default function Students() {
             <thead className="border-b border-line bg-ivory-deep text-xs uppercase tracking-wide text-ink/50">
               <tr>
                 <th className="px-4 py-3 font-medium">Student</th>
+                <th className="px-4 py-3 font-medium">Student ID</th>
+                <th className="px-4 py-3 font-medium">Level</th>
                 <th className="px-4 py-3 font-medium">Class</th>
                 <th className="px-4 py-3 font-medium">Guardian</th>
                 <th className="px-4 py-3 font-medium">Preferred channel</th>
@@ -197,8 +238,11 @@ export default function Students() {
                 const Icon = channelIcon[channel];
                 const contact = channel === "email" ? s.parent.email ?? "No email" : s.parent.phone;
                 return (
-                  <tr key={s._id} className="border-b border-line align-top last:border-0">
+                  <Fragment key={s._id}>
+                  <tr className="border-b border-line align-top last:border-0">
                     <td className="px-4 py-3 font-medium text-ink">{s.fullName}</td>
+                    <td className="px-4 py-3 text-ink/65">{s.studentId ?? "—"}</td>
+                    <td className="px-4 py-3 text-ink/65">{s.schoolLevel ?? "—"}</td>
                     <td className="px-4 py-3 text-ink/65">{s.className}</td>
                     <td className="px-4 py-3 text-ink/65">{s.parent.fullName}</td>
                     <td className="px-4 py-3">
@@ -209,6 +253,14 @@ export default function Students() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
+                      {(user?.role === "admin" || user?.role === "teacher") && (
+                        <button
+                          onClick={() => editingId === s._id ? setEditingId(null) : beginEdit(s)}
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:text-indigo-light"
+                        >
+                          <Pencil size={14} /> {editingId === s._id ? "Cancel" : "Edit"}
+                        </button>
+                      )}
                       <button
                         onClick={() => { setMessagingId(messagingId === s._id ? null : s._id); send.reset(); }}
                         className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:text-indigo-light"
@@ -248,6 +300,47 @@ export default function Students() {
                       {user?.role === "admin" && <PortalAccess student={s} />}
                     </td>
                   </tr>
+                  {editingId === s._id && (
+                    <tr className="border-b border-line bg-ivory/50">
+                      <td colSpan={7} className="px-4 py-4">
+                        <form onSubmit={handleUpdate} className="grid gap-3 md:grid-cols-4">
+                          <input
+                            className={inputClass}
+                            value={editForm.fullName}
+                            onChange={(e) => setEditForm((f) => ({ ...f, fullName: e.target.value }))}
+                            placeholder="Student full name"
+                            required
+                          />
+                          <input
+                            className={inputClass}
+                            value={editForm.studentId}
+                            onChange={(e) => setEditForm((f) => ({ ...f, studentId: e.target.value }))}
+                            placeholder="Student ID"
+                            required
+                          />
+                          <input
+                            className={inputClass}
+                            value={editForm.className}
+                            onChange={(e) => setEditForm((f) => ({ ...f, className: e.target.value }))}
+                            placeholder="Class"
+                            required
+                          />
+                          <select
+                            className={inputClass}
+                            value={editForm.schoolLevel}
+                            onChange={(e) => setEditForm((f) => ({ ...f, schoolLevel: e.target.value as SchoolLevel }))}
+                          >
+                            <option value="Basic">Basic</option><option value="JHS">JHS</option><option value="SHS">SHS</option>
+                          </select>
+                          <button disabled={update.loading} className="min-h-11 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+                            {update.loading ? "Saving…" : "Save details"}
+                          </button>
+                          {update.isError && <p role="alert" className="text-sm text-clay md:col-span-4">{update.errMessage}</p>}
+                        </form>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

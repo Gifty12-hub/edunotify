@@ -86,6 +86,27 @@ export default function ParentDashboard() {
               </div>
             </div>
           ))}
+
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="text-sm font-semibold text-indigo">Assessments & assignments</h3>
+            {(child.assessments ?? []).length === 0 && (
+              <p className="mt-3 text-sm text-ink/50">No assessment or assignment records have been shared yet.</p>
+            )}
+            <div className="mt-3 divide-y divide-line">
+              {(child.assessments ?? []).map((assessment) => (
+                <article key={assessment._id} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <div>
+                    <p className="text-sm font-medium text-ink">{assessment.title} · {assessment.subject}</p>
+                    <p className="mt-1 text-xs capitalize text-ink/50">
+                      {assessment.category} · {assessment.term} {assessment.academicYear} · {new Date(assessment.date).toLocaleDateString()}
+                    </p>
+                    {assessment.remarks && <p className="mt-1 text-xs text-ink/60">{assessment.remarks}</p>}
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-indigo">{assessment.score} / {assessment.maxScore}</span>
+                </article>
+              ))}
+            </div>
+          </div>
         </section>
       ))}
 

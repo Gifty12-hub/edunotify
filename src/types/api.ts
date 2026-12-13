@@ -1,5 +1,6 @@
 export type Channel = "sms" | "whatsapp" | "email";
 export type Language = "en" | "tw" | "ga" | "ee" | "dag";
+export type SchoolLevel = "Basic" | "JHS" | "SHS";
 
 export const languageLabel: Record<Language, string> = {
   en: "English",
@@ -22,8 +23,46 @@ export interface ParentInfo {
 export interface StudentRecord {
   _id: string;
   fullName: string;
+  studentId?: string;
   className: string;
+  schoolLevel?: SchoolLevel;
   parent: ParentInfo;
+}
+
+export interface SchoolUser {
+  _id: string;
+  fullName: string;
+  email: string;
+  role: "admin" | "teacher";
+  assignedClasses: string[];
+  assignedSubjects: string[];
+}
+
+export interface AssessmentRecord {
+  _id: string;
+  subject: string;
+  title: string;
+  category: "assessment" | "assignment";
+  score: number;
+  maxScore: number;
+  date: string;
+  term: string;
+  academicYear: string;
+  remarks?: string;
+  student: Pick<StudentRecord, "_id" | "fullName" | "studentId" | "className" | "schoolLevel">;
+}
+
+export interface PortalAssessment {
+  _id: string;
+  subject: string;
+  title: string;
+  category: "assessment" | "assignment";
+  score: number;
+  maxScore: number;
+  date: string;
+  term: string;
+  academicYear: string;
+  remarks?: string;
 }
 
 export interface NotificationRecord {
@@ -93,6 +132,7 @@ export interface PortalChild {
   className: string;
   school?: string;
   terms: PortalTerm[];
+  assessments?: PortalAssessment[];
 }
 
 export interface PortalMessage {

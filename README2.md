@@ -49,53 +49,57 @@ reason a parent misses a report.
 
 | User type | What they get |
 |---|---|
-| **School administrators / teachers** | A dashboard to upload results (individually or in bulk), publish general announcements, and see delivery status per parent. |
-| **Parents / guardians** | Automatic, real-time notifications about their child/children's results and school updates, in the channel and language they prefer. |
-| **Students** *(future scope)* | Optional direct access to their own results through the parent's account or a student login. |
+| **School administrators** | A school-wide portal to enroll students, manage staff accounts and class/subject assignments, record results, publish announcements, and manage parent portal access. |
+| **Teachers** | A class- and subject-scoped portal to manage assigned students and enter assessment, assignment, and result records. |
+| **Parents / guardians** | A private portal for linked children, assessment records, term results, and school messages. |
 
 ## 4. How it's expected to operate
 
-1. **A school signs up** and is onboarded with its student roster (name,
-   class, and each student's linked parent/guardian contact details).
-2. **Parents register** once — via the signup flow in this app — providing a
-   phone number and/or email, and selecting their preferred notification
-   channel(s) and language.
-3. **The school publishes results or an update** from its dashboard (this
-   repository currently ships the *public-facing* pages; the authenticated
-   school dashboard is a subsequent build phase — see §8).
-4. **EduNotify's backend/notification service** (not yet built — see §8)
-   picks up the published data and sends it out through the appropriate
+1. **A school signs up** and its first administrator creates the school workspace.
+2. **The administrator enrolls students**, recording their full name, school
+   ID, level (Basic, JHS, or SHS), class, and a linked parent/guardian contact.
+3. **The administrator creates teacher accounts** and assigns their classes
+   and subjects. Teachers can only access the classes and subjects assigned
+   to their account.
+4. **Teachers enter assessment and assignment records** as work is completed.
+   The linked parent can view those records in their private portal alongside
+   term results and school messages.
+5. **The school publishes results or an update** from its dashboard.
+6. **EduNotify's notification service** sends updates through the appropriate
    channel(s) using an SMS gateway (e.g. a local aggregator), the WhatsApp
    Business API, and a transactional email provider.
-5. **Delivery is logged**, so the school can see which parents were reached
+7. **Delivery is logged**, so the school can see which parents were reached
    and follow up directly with those who weren't (e.g. an outdated number).
-6. **AI-powered features** *(planned)* layer on top of this pipeline:
+8. **AI-powered features** layer on top of this pipeline:
    automatic translation of notification text, and early flags for students
    whose results suggest they need extra support, surfaced to teachers
    before end-of-term.
 
-This frontend is designed so that steps 3–5 can be wired up to a real backend
-without changing the page structure — forms in `Login`, `Signup`, and
-`Contact` already isolate their submit handlers (see the `TODO` comments in
-each file) so a REST or GraphQL API can be dropped in later without
-reshaping the components around it.
+The frontend and the separate `edunotify-backend` repository provide the
+authenticated role-based portals and school-scoped API used by these flows.
 
 ## 5. What's in this repository
 
 This is the **frontend** of EduNotify — a React + TypeScript single-page
-application built with Vite, Tailwind CSS, and React Router. It currently
-covers the public-facing side of the product:
+application built with Vite, Tailwind CSS, and React Router. It includes the
+public website and authenticated school portals:
 
 - **Home / Landing page** — explains what EduNotify does, how it works, and
   drives sign-ups.
-- **Login page** — authentication UI connected to the EduNotify backend.
-- **Sign up page** — registration UI with a role selector (parent vs. school
-  administrator).
+- **Role-based login** — authenticates administrators, teachers, and parents,
+  then opens the portal associated with the account.
+- **School signup page** — creates a school workspace and its first
+  administrator account.
 - **About page** — the problem EduNotify solves, the approach, and who it's
   for.
 - **Contact us page** — a contact form plus direct contact details.
-- **AI assistant widget** — an in-app chatbot that helps parents interpret
-  their child/children's latest results and recent school messages.
+- **School admin portal** — student enrollment, teacher assignments, results,
+  and parent account management.
+- **Teacher portal** — assigned-class student access and assessment/assignment
+  record entry.
+- **Parent portal** — linked students' assessment records, term results, and
+  school messages.
+- **AI assistant widget** — an in-app chatbot for general and role-scoped help.
 
 Shared UI is built from reusable, typed components: `Navbar`, `Footer`, and
 a small set of `Form` primitives (`FormShell`, `FormField`, `FormTextarea`,
@@ -204,26 +208,18 @@ into production.
 
 ## 10. Roadmap / what's next
 
-This repository is intentionally scoped to the **frontend, public-facing**
-side of EduNotify for the current sprint. The following are the next logical
-build phases, in order:
+The initial role-based portals, student enrollment fields, and assessment
+records are implemented across the frontend and backend repositories. The
+following are the next logical build phases:
 
-1. **Backend & database** — a REST or GraphQL API (e.g. Node.js/Express +
-   MongoDB, matching my existing stack) to persist schools, students,
-   parents, and results.
-2. **Authentication** — wire the Login/Signup forms to real endpoints with
-   secure password handling and session/token management.
-3. **School dashboard** — an authenticated area for schools to upload
-   results (individually and in bulk), publish announcements, and view
-   delivery status.
-4. **Notification service** — integration with an SMS gateway, the
+1. **Notification service** — integration with an SMS gateway, the
    WhatsApp Business API, and a transactional email provider, triggered
    whenever a school publishes a result or update.
-5. **Multilingual notification templates** — starting with English and
+2. **Multilingual notification templates** — starting with English and
    Twi.
-6. **AI-powered features** — automatic translation, and early-warning
+3. **AI-powered features** — automatic translation, and early-warning
    flags for students whose results indicate they may need extra support.
-7. **Parent-facing mobile app** — a dedicated app for parents as an
+4. **Parent-facing mobile app** — a dedicated app for parents as an
    additional channel alongside SMS, WhatsApp, and email.
 
 ## 11. Feasibility notes

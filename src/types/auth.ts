@@ -8,6 +8,8 @@ export interface User {
   fullName: string;
   email: string;
   role: "admin" | "teacher" | "parent" | "platform-admin";
+  assignedClasses?: string[];
+  assignedSubjects?: string[];
 }
 
 export interface AuthTokens {

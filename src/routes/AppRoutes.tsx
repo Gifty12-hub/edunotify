@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import UnauthLayout from "../layouts/UnauthLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import ProtectedRoute from "./ProtectedRoute";
-import { publicRoutes, sharedRoutes, staffRoutes } from "./routes";
+import { adminRoutes, publicRoutes, sharedRoutes, staffRoutes } from "./routes";
 import NotFound from "../pages/NotFound";
 
 /**
@@ -33,6 +33,14 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute roles={["admin", "teacher"]} />}>
         <Route element={<AuthLayout />}>
           {staffRoutes.map(({ path, element }) => (
+            <Route key={path} path={path} element={element} />
+          ))}
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute roles={["admin"]} />}>
+        <Route element={<AuthLayout />}>
+          {adminRoutes.map(({ path, element }) => (
             <Route key={path} path={path} element={element} />
           ))}
         </Route>

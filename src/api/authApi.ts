@@ -1,5 +1,5 @@
 import { apiFetch } from "../lib/api";
-import type { AuthResponse } from "../types/auth";
+import type { AuthResponse, User } from "../types/auth";
 
 export interface SchoolDetails {
   name: string;
@@ -15,6 +15,10 @@ export function loginRequest(email: string, password: string): Promise<AuthRespo
     skipAuth: true,
     body: { email, password },
   });
+}
+
+export function getCurrentUser(): Promise<{ user: User }> {
+  return apiFetch<{ user: User }>("/auth/me");
 }
 
 /**

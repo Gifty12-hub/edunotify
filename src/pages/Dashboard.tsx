@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Building2, CheckCircle2, FileUp, MapPin, MessageCircle, Users, BookOpenCheck, AlertTriangle } from "lucide-react";
+import { Building2, CheckCircle2, ClipboardList, FileUp, MapPin, MessageCircle, Users, BookOpenCheck, AlertTriangle } from "lucide-react";
 import { useApiRequest } from "../hooks/useApiRequest";
 import { getOrganizationStats, getStats } from "../lib/api";
 import type { OrganizationStatsResponse, StatsResponse } from "../types/api";
@@ -21,7 +21,47 @@ export default function Dashboard() {
   const { user } = useAuth();
   if (user?.role === "parent") return <ParentDashboard />;
   if (user?.role === "platform-admin") return <OrganizationDashboard />;
+  if (user?.role === "teacher") return <TeacherDashboard />;
   return <SchoolDashboard />;
+}
+
+function TeacherDashboard() {
+  const { user } = useAuth();
+  const assignedClasses = user?.assignedClasses ?? [];
+  const assignedSubjects = user?.assignedSubjects ?? [];
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <PageHeader
+        eyebrow="Teacher portal"
+        title={`Welcome, ${user?.fullName ?? "teacher"}.`}
+        description="Manage students and enter academic records only for the classes and subjects assigned to you."
+      />
+      <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <section className="rounded-xl border border-line bg-white p-6 shadow-[0_8px_24px_rgba(38,50,56,0.04)]">
+          <div className="flex items-center gap-2 text-indigo">
+            <Users size={18} />
+            <h2 className="font-display text-lg font-700">Your classes</h2>
+          </div>
+          <p className="mt-3 text-sm text-ink/65">
+            {assignedClasses.length ? assignedClasses.join(", ") : "No class assignments yet. Contact your school admin."}
+          </p>
+        </section>
+        <section className="rounded-xl border border-line bg-white p-6 shadow-[0_8px_24px_rgba(38,50,56,0.04)]">
+          <div className="flex items-center gap-2 text-indigo">
+            <BookOpenCheck size={18} />
+            <h2 className="font-display text-lg font-700">Your subjects</h2>
+          </div>
+          <p className="mt-3 text-sm text-ink/65">
+            {assignedSubjects.length ? assignedSubjects.join(", ") : "Class management only; no subject records assigned."}
+          </p>
+        </section>
+      </div>
+      <Link to="/dashboard/assessments" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-light">
+        <ClipboardList size={17} /> Record an assessment
+      </Link>
+    </div>
+  );
 }
 
 function OrganizationDashboard() {

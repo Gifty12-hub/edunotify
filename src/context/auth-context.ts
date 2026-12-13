@@ -5,6 +5,7 @@ export interface AuthContextValue {
   user: User | null;
   tokens: AuthTokens | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
   setSession: (user: User, tokens: AuthTokens) => void;
   logout: () => void;
 }

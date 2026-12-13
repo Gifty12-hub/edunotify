@@ -1,5 +1,5 @@
 import { NavLink, type NavLinkRenderProps } from "react-router-dom";
-import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap, Building2 } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, BellRing, BookOpenCheck, Send, GraduationCap, Building2, ClipboardList, UserCog } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
 interface SidebarProps {
@@ -11,6 +11,7 @@ const schoolLinks = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/dashboard/students", label: "Students", icon: Users },
   { to: "/dashboard/results", label: "Results", icon: BookOpenCheck },
+  { to: "/dashboard/assessments", label: "Assessments", icon: ClipboardList },
   { to: "/dashboard/notifications", label: "Notifications", icon: Send },
 ];
 
@@ -20,6 +21,11 @@ const parentLinks = [
 
 const organizationLinks = [
   { to: "/dashboard", label: "Schools overview", icon: Building2 },
+];
+
+const adminLinks = [
+  ...schoolLinks,
+  { to: "/dashboard/staff", label: "Teachers", icon: UserCog },
 ];
 
 export default function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
@@ -32,7 +38,9 @@ export default function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
       ? parentLinks
       : user?.role === "platform-admin"
         ? organizationLinks
-        : schoolLinks;
+        : user?.role === "admin"
+          ? adminLinks
+          : schoolLinks;
 
   const linkClass = ({ isActive }: NavLinkRenderProps) =>
     `flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${

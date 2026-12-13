@@ -13,7 +13,8 @@ interface ProtectedRouteProps {
  * so a parent can never open the staff pages.
  */
 export default function ProtectedRoute({ roles }: ProtectedRouteProps) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  if (isLoading) return <p role="status" className="p-6 text-sm text-ink/60">Checking your account…</p>;
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (roles && user && !roles.includes(user.role)) return <Navigate to="/dashboard" replace />;
   return <Outlet />;

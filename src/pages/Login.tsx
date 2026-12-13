@@ -80,7 +80,7 @@ export default function Login() {
 
         <FormShell
           title="Log in"
-          subtitle="Use the email address and password linked to your account."
+        subtitle="Use your account credentials. EduNotify opens the Admin, Teacher or Parent portal assigned to your account."
           onSubmit={handleSubmit}
           footer={
             <>

@@ -5,7 +5,7 @@
 // to think about auth headers.
 
 import type {
-  Channel, Language, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, StatsResponse, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary, OrganizationStatsResponse,
+  AssessmentRecord, Channel, Language, NotificationRecord, PortalChild, PortalMessage, ResultsPreview, ParentAccount, ResultRecord, SchoolLevel, SchoolUser, StatsResponse, StudentRecord, BulkSendSummary, ResultsNotifySummary, UploadResultsSummary, OrganizationStatsResponse,
 } from "../types/api";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://edunotify-backend.onrender.com/api";
@@ -106,10 +106,64 @@ export function getStudents() {
 
 export function createStudent(body: {
   fullName: string;
+  studentId: string;
   className: string;
+  schoolLevel: SchoolLevel;
   parent: { fullName: string; phone: string; email?: string; preferredChannel: Channel; preferredLanguage: Language; sendListenLink: boolean };
 }) {
   return apiFetch<{ student: StudentRecord }>("/students", { method: "POST", body });
+}
+
+export function updateStudent(studentId: string, body: {
+  fullName: string;
+  studentId: string;
+  className: string;
+  schoolLevel: SchoolLevel;
+}) {
+  return apiFetch<{ student: StudentRecord }>(`/students/${studentId}`, { method: "PATCH", body });
+}
+
+export function getTeachers() {
+  return apiFetch<{ users: SchoolUser[] }>("/auth/users");
+}
+
+export function createTeacher(body: {
+  fullName: string;
+  email: string;
+  password: string;
+  assignedClasses: string[];
+  assignedSubjects: string[];
+}) {
+  return apiFetch<{ user: SchoolUser }>("/auth/users", { method: "POST", body });
+}
+
+export function updateTeacherAssignments(userId: string, body: {
+  assignedClasses: string[];
+  assignedSubjects: string[];
+}) {
+  return apiFetch<{ user: SchoolUser }>(`/auth/users/${userId}`, { method: "PATCH", body });
+}
+
+export function getAssessments(params: { className?: string; studentId?: string }) {
+  const q = new URLSearchParams(
+    Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))
+  );
+  return apiFetch<{ assessments: AssessmentRecord[] }>(`/assessments?${q.toString()}`);
+}
+
+export function createAssessment(body: {
+  studentId: string;
+  subject: string;
+  title: string;
+  category: "assessment" | "assignment";
+  score: number;
+  maxScore: number;
+  date: string;
+  term: string;
+  academicYear: string;
+  remarks?: string;
+}) {
+  return apiFetch<{ assessment: AssessmentRecord }>("/assessments", { method: "POST", body });
 }
 
 export function sendNotification(studentId: string, message: string) {

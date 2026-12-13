@@ -7,6 +7,7 @@ import ListenButton from "../components/ListenButton";
 import { previewVoice } from "../lib/api";
 import PageHeader from "../components/PageHeader";
 import type { ResultsNotifySummary, ResultsPreview, StudentRecord, UploadResultsSummary } from "../types/api";
+import { useAuth } from "../context/useAuth";
 
 const inputClass =
   "min-h-11 rounded-xl border border-line bg-main/70 px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-indigo focus:bg-white focus:ring-4 focus:ring-indigo/10";
@@ -26,6 +27,7 @@ type ScoreGrid = Record<string, Record<string, string>>;
  * it all at once, then sends each parent their child's results.
  */
 export default function Results() {
+  const { user } = useAuth();
   const roster = useApiRequest<{ students: StudentRecord[] }>();
   const existing = useApiRequest<{ results: import("../types/api").ResultRecord[] }>();
   const save = useApiRequest<{ saved: number }>();
@@ -38,7 +40,9 @@ export default function Results() {
   const [className, setClassName] = useState("");
   const [term, setTerm] = useState("Term 1");
   const [academicYear, setAcademicYear] = useState(`${thisYear - 1}/${thisYear}`);
-  const [subjects, setSubjects] = useState<string[]>(DEFAULT_SUBJECTS);
+  const [subjects, setSubjects] = useState<string[]>(() =>
+    user?.role === "teacher" ? user.assignedSubjects ?? [] : DEFAULT_SUBJECTS
+  );
   const [newSubject, setNewSubject] = useState("");
   const [scores, setScores] = useState<ScoreGrid>({});
   const [useAi, setUseAi] = useState(true);
@@ -84,12 +88,15 @@ export default function Results() {
     setScores((grid) => ({ ...grid, [studentId]: { ...grid[studentId], [subject]: value } }));
 
   const addSubject = () => {
+    if (user?.role !== "admin") return;
     const name = newSubject.trim();
     if (!name || subjects.includes(name)) return;
     setSubjects((s) => [...s, name]);
     setNewSubject("");
   };
-  const removeSubject = (name: string) => setSubjects((s) => s.filter((x) => x !== name));
+  const removeSubject = (name: string) => {
+    if (user?.role === "admin") setSubjects((s) => s.filter((x) => x !== name));
+  };
 
   const filledCount = students.reduce(
     (sum, s) => sum + subjects.filter((subj) => scores[s._id]?.[subj]?.trim()).length,
@@ -163,25 +170,33 @@ export default function Results() {
       {className && (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white p-4">
-            <span className="text-xs font-semibold uppercase tracking-wide text-ink/50">Subjects:</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-ink/50">
+              {user?.role === "teacher" ? "Assigned subjects:" : "Subjects:"}
+            </span>
             {subjects.map((subj) => (
               <span key={subj} className="inline-flex items-center gap-1 rounded-full bg-ivory-deep px-3 py-1 text-xs text-ink">
                 {subj}
-                <button type="button" onClick={() => removeSubject(subj)} aria-label={`Remove ${subj}`} className="text-ink/40 hover:text-clay">
-                  <X size={12} />
-                </button>
+                {user?.role === "admin" && (
+                  <button type="button" onClick={() => removeSubject(subj)} aria-label={`Remove ${subj}`} className="text-ink/40 hover:text-clay">
+                    <X size={12} />
+                  </button>
+                )}
               </span>
             ))}
-            <input
-              value={newSubject}
-              onChange={(e) => setNewSubject(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSubject())}
-              placeholder="Add a subject"
-              className="w-40 rounded-md border border-line bg-ivory px-2 py-1 text-xs outline-none focus:border-indigo"
-            />
-            <button type="button" onClick={addSubject} className="inline-flex items-center gap-1 rounded-md bg-indigo/10 px-2 py-1 text-xs font-semibold text-indigo hover:bg-indigo/20">
-              <Plus size={12} /> Add
-            </button>
+            {user?.role === "admin" && (
+              <>
+                <input
+                  value={newSubject}
+                  onChange={(e) => setNewSubject(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSubject())}
+                  placeholder="Add a subject"
+                  className="w-40 rounded-md border border-line bg-ivory px-2 py-1 text-xs outline-none focus:border-indigo"
+                />
+                <button type="button" onClick={addSubject} className="inline-flex items-center gap-1 rounded-md bg-indigo/10 px-2 py-1 text-xs font-semibold text-indigo hover:bg-indigo/20">
+                  <Plus size={12} /> Add
+                </button>
+              </>
+            )}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-4">
